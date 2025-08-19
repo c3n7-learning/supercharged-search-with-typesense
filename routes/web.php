@@ -1,7 +1,23 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
 use Typesense\Client;
+
+Route::get('search-vue', function (Client $client) {
+    $query = request('q', '*');
+
+    $searchParams = [
+        'q' => $query,
+        'query_by' => 'title',
+    ];
+
+    $results = $client->collections['books']->documents->search($searchParams);
+
+    $results = collect($results['hits'])->pluck('highlights')->flatten(1)->pluck('snippet');
+
+    return Inertia::render('Search/Index', ['results' => $results]);
+});
 
 Route::get('search', function (Client $client) {
     $query = request('q', '*');
@@ -77,7 +93,7 @@ Route::get('/search-collection', function (Client $client) {
         // 'per_page' => 50,
     ]);
 
-    $titles = collect($results['hits'])->map(fn ($hit) => $hit['document']['title']);
+    $titles = collect($results['hits'])->map(fn($hit) => $hit['document']['title']);
 
     return $titles;
 });
@@ -96,7 +112,7 @@ Route::get('/filter-search', function (Client $client) {
 
     return $results;
 
-    $titles = collect($results['hits'])->map(fn ($hit) => $hit['document']['title']);
+    $titles = collect($results['hits'])->map(fn($hit) => $hit['document']['title']);
 
     return $titles;
 });
