@@ -1,8 +1,13 @@
 <?php
 
+use App\Models\Course;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Typesense\Client;
+
+Route::get('/search-scout', function () {
+    return Course::search('ipsum')->get();
+});
 
 Route::get('/playground', function (Client $client) {
     // target a query for "twilight" exactly
