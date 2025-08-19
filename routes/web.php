@@ -8,11 +8,11 @@ Route::get('search', function (Client $client) {
 
     $results = $client->collections['books']->documents->search([
         'q' => $query,
-        'query_by' => 'title,authors',
+        'query_by' => 'title',
         'per_page' => 50,
     ]);
 
-    $results = collect($results['hits'])->pluck('document.title');
+    $results = collect($results['hits'])->pluck('highlights')->flatten(1)->pluck('snippet');
 
     return view('search', ['results' => $results]);
 });
@@ -53,7 +53,7 @@ Route::get('/search-collection', function (Client $client) {
         // 'per_page' => 50,
     ]);
 
-    $titles = collect($results['hits'])->map(fn($hit) => $hit['document']['title']);
+    $titles = collect($results['hits'])->map(fn ($hit) => $hit['document']['title']);
 
     return $titles;
 });
@@ -72,7 +72,7 @@ Route::get('/filter-search', function (Client $client) {
 
     return $results;
 
-    $titles = collect($results['hits'])->map(fn($hit) => $hit['document']['title']);
+    $titles = collect($results['hits'])->map(fn ($hit) => $hit['document']['title']);
 
     return $titles;
 });

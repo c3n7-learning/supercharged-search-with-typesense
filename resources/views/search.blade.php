@@ -17,7 +17,7 @@
 
     <ul class="border border-gray-300 py-2 px-4 rounded">
         @forelse ($results as $result)
-            <li>{{ $result }}</li>
+            <li>{!! $result !!}</li>
         @empty
             <li>No matching results</li>
         @endforelse
