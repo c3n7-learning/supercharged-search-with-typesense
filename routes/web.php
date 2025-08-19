@@ -3,19 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Typesense\Client;
 
-Route::get('/create-collection', function () {
-    $client = new Client([
-        'api_key' => config('services.typesense.api_key'),
-        'nodes' => [
-            [
-                'host' => config('services.typesense.host'),
-                'port' => config('services.typesense.port'),
-                'protocol' => config('services.typesense.protocol'),
-            ],
-        ],
-        'connection_timeout_seconds' => 5,
-    ]);
-
+Route::get('/create-collection', function (Client $client) {
     $bookSchema = [
         'name' => 'books',
         'fields' => [
@@ -35,44 +23,39 @@ Route::get('/create-collection', function () {
     return 'Collection created!';
 });
 
-Route::get('/import-collection', function () {
-    $client = new Client([
-        'api_key' => config('services.typesense.api_key'),
-        'nodes' => [
-            [
-                'host' => config('services.typesense.host'),
-                'port' => config('services.typesense.port'),
-                'protocol' => config('services.typesense.protocol'),
-            ],
-        ],
-        'connection_timeout_seconds' => 5,
-    ]);
-
+Route::get('/import-collection', function (Client $client) {
     $books = file_get_contents(base_path('books.jsonl'));
     $client->collections['books']->documents->import($books);
 
     return 'Books Imported!';
 });
 
-Route::get('/search-collection', function () {
-    $client = new Client([
-        'api_key' => config('services.typesense.api_key'),
-        'nodes' => [
-            [
-                'host' => config('services.typesense.host'),
-                'port' => config('services.typesense.port'),
-                'protocol' => config('services.typesense.protocol'),
-            ],
-        ],
-        'connection_timeout_seconds' => 5,
-    ]);
-
+Route::get('/search-collection', function (Client $client) {
     $results = $client->collections['books']->documents->search([
         'q' => request('q'),
         'query_by' => 'title',
         'sort_by' => '_text_match:desc,publication_year:desc,ratings_count:desc',
-        // 'per_page' => 3,
+        // 'per_page' => 50,
     ]);
+
+    $titles = collect($results['hits'])->map(fn ($hit) => $hit['document']['title']);
+
+    return $titles;
+});
+
+Route::get('/filter-search', function (Client $client) {
+    $results = $client->collections['books']->documents->search([
+        'q' => request('q'),
+        'query_by' => 'title',
+        'sort_by' => '_text_match:desc,publication_year:desc,ratings_count:desc',
+        // 'filter_by' => 'authors:=Kresley Cole && publication_year:=2010',
+        // 'filter_by' => 'publication_year:[1990..2000]',
+        // 'filter_by' => 'publication_year:[1990..2000] || publication_year:[2010..2025]',
+        // 'filter_by' => 'publication_year:[1990..2000, 2010..2025]',
+        'filter_by' => 'publication_year:<1950',
+    ]);
+
+    return $results;
 
     $titles = collect($results['hits'])->map(fn ($hit) => $hit['document']['title']);
 
