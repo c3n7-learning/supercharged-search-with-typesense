@@ -9,15 +9,16 @@ Route::get('/create-collection', function (Client $client) {
         'fields' => [
             // title, authors, publication_year, ratings_count, average_rating
             ['name' => 'title', 'type' => 'string'],
-            ['name' => 'authors', 'type' => 'string[]'],
-            ['name' => 'publication_year', 'type' => 'int32'],
+            ['name' => 'authors', 'type' => 'string[]', 'facet' => true],
+            ['name' => 'publication_year', 'type' => 'int32', 'facet' => true],
             ['name' => 'ratings_count', 'type' => 'int32'],
             ['name' => 'average_rating', 'type' => 'float'],
         ],
         'default_sorting_field' => 'ratings_count',
     ];
 
-    // $client->collections['books']->delete();
+    $client->collections['books']->delete();
+
     $client->collections->create($bookSchema);
 
     return 'Collection created!';
@@ -60,4 +61,16 @@ Route::get('/filter-search', function (Client $client) {
     $titles = collect($results['hits'])->map(fn ($hit) => $hit['document']['title']);
 
     return $titles;
+});
+
+Route::get('/faceting', function (Client $client) {
+    $results = $client->collections['books']->documents->search([
+        'q' => request('q'),
+        'query_by' => 'title',
+        'sort_by' => '_text_match:desc,publication_year:desc,ratings_count:desc',
+        'per_page' => 50,
+        'facet_by' => 'authors,publication_year',
+    ]);
+
+    return $results;
 });
