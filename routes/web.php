@@ -10,11 +10,20 @@ Route::get('search', function (Client $client) {
         'q' => $query,
         'query_by' => 'title',
         'per_page' => 50,
+        'facet_by' => 'authors',
     ]);
+
+    $facets = collect($results['facet_counts'])
+        ->map(function (array $facet) {
+            return [
+                'name' => $facet['field_name'],
+                'filters' => $facet['counts'],
+            ];
+        });
 
     $results = collect($results['hits'])->pluck('highlights')->flatten(1)->pluck('snippet');
 
-    return view('search', ['results' => $results]);
+    return view('search', ['results' => $results, 'facets' => $facets]);
 });
 
 Route::get('/create-collection', function (Client $client) {
