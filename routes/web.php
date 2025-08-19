@@ -4,6 +4,10 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Typesense\Client;
 
+Route::get('search-instantjs', function () {
+    return Inertia::render('Search/InstantJs');
+});
+
 Route::get('search-vue', function (Client $client) {
     $query = request('q', '*');
 
@@ -19,7 +23,7 @@ Route::get('search-vue', function (Client $client) {
     return Inertia::render('Search/Index', ['results' => $results]);
 });
 
-Route::get('search', function (Client $client) {
+Route::get('search-scratch', function (Client $client) {
     $query = request('q', '*');
 
     $searchParams = [

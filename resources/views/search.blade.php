@@ -13,7 +13,7 @@
     <div class="grid grid-cols-12 gap-10">
 
         <aside class="col-span-3 border border-gray-300 rounded py-2 px-4">
-            <form action="/search" method="GET">
+            <form action="/search-scratch" method="GET">
                 <input type="hidden" name="q" value="{{ request('q') }}" />
 
                 @foreach ($facets as $facet)
@@ -42,7 +42,7 @@
         </aside>
 
         <div class="col-span-9">
-            <form action="/search" method="GET">
+            <form action="/search-scratch" method="GET">
                 <input type="search" name="q" class="border border-gray-300 py-2 px-4 rounded w-full mb-2"
                     value="{{ request('q') }}" />
             </form>
