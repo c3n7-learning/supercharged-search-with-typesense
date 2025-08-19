@@ -4,6 +4,25 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Typesense\Client;
 
+Route::get('/playground', function (Client $client) {
+    // target a query for "twilight" exactly
+    // bump the document with the relevant id to the top (8354)
+
+    $override = [
+        'rule' => [
+            'query' => 'twilight',
+            'match' => 'exact'
+        ],
+        'includes' => [
+            ['id' => '8354', 'position' => 1]
+        ],
+    ];
+
+    $client->collections['books']->overrides->upsert('promote_twilight_sponsorship', $override);
+
+    return 'Override created!';
+});
+
 Route::get('search-instantjs', function () {
     return Inertia::render('Search/InstantJs');
 });
@@ -62,6 +81,7 @@ Route::get('search-scratch', function (Client $client) {
 });
 
 Route::get('/create-collection', function (Client $client) {
+    // id is always a string, and should be type cast to that
     $bookSchema = [
         'name' => 'books',
         'fields' => [
