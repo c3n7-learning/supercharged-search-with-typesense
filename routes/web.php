@@ -3,6 +3,20 @@
 use Illuminate\Support\Facades\Route;
 use Typesense\Client;
 
+Route::get('search', function (Client $client) {
+    $query = request('q', '*');
+
+    $results = $client->collections['books']->documents->search([
+        'q' => $query,
+        'query_by' => 'title,authors',
+        'per_page' => 50,
+    ]);
+
+    $results = collect($results['hits'])->pluck('document.title');
+
+    return view('search', ['results' => $results]);
+});
+
 Route::get('/create-collection', function (Client $client) {
     $bookSchema = [
         'name' => 'books',
@@ -39,7 +53,7 @@ Route::get('/search-collection', function (Client $client) {
         // 'per_page' => 50,
     ]);
 
-    $titles = collect($results['hits'])->map(fn ($hit) => $hit['document']['title']);
+    $titles = collect($results['hits'])->map(fn($hit) => $hit['document']['title']);
 
     return $titles;
 });
@@ -58,7 +72,7 @@ Route::get('/filter-search', function (Client $client) {
 
     return $results;
 
-    $titles = collect($results['hits'])->map(fn ($hit) => $hit['document']['title']);
+    $titles = collect($results['hits'])->map(fn($hit) => $hit['document']['title']);
 
     return $titles;
 });
