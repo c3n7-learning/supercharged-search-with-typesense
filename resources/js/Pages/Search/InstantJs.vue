@@ -1,6 +1,7 @@
 <script setup>
 import TypesenseInstantSearchAdapter from "typesense-instantsearch-adapter";
 import "instantsearch.css/themes/algolia-min.css";
+import { ref } from "vue";
 
 const adapter = new TypesenseInstantSearchAdapter({
     server: {
@@ -18,14 +19,12 @@ const adapter = new TypesenseInstantSearchAdapter({
     //  query_by is required.
     additionalSearchParameters: {
         query_by: "title",
+        sort_by: "_text_match:desc,ratings_count:desc,publication_year:desc",
     },
 });
 const searchClient = adapter.searchClient;
 
-// const search = instantsearch({
-//   searchClient,
-//   indexName: "books"
-// });
+let searchQuery = ref("Twilight");
 </script>
 
 <template>
@@ -34,8 +33,8 @@ const searchClient = adapter.searchClient;
         index-name="books"
         class="space-y-2"
     >
-        <div class="grid grid-cols-12 gap-x-8">
-            <aside class="col-span-3 space-y-4">
+        <div class="grid grid-cols-12 gap-8">
+            <aside class="col-span-12 xl:col-span-3 space-y-4">
                 <ais-panel>
                     <template #header> Authors </template>
                     <ais-refinement-list attribute="authors" />
@@ -56,8 +55,8 @@ const searchClient = adapter.searchClient;
                 </ais-panel>
             </aside>
 
-            <div class="col-span-9">
-                <ais-search-box />
+            <div class="col-span-12 xl:col-span-9">
+                <ais-search-box v-model="searchQuery" />
 
                 <ais-stats />
 
