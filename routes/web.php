@@ -6,7 +6,9 @@ use Inertia\Inertia;
 use Typesense\Client;
 
 Route::get('/search-scout', function () {
-    return Course::search('ipsum')->get();
+    return Course::search(request('q', '*'))
+        ->where('category', 'Languages')
+        ->get();
 });
 
 Route::get('/playground', function (Client $client) {
