@@ -18,7 +18,12 @@
 
                 <ul>
                     @foreach ($facet['filters'] as $filter)
-                        <li>{{ $filter['value'] }}</li>
+                        <li>
+                            <a class="text-blue-400 underline"
+                                href="{{ url()->query('/search', array_merge(request()->query(), ['author' => $filter['value']])) }}">
+                                {{ $filter['value'] }}
+                            </a>
+                        </li>
                     @endforeach
                 </ul>
             @endforeach
