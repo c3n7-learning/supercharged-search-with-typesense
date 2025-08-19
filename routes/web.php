@@ -13,8 +13,11 @@ Route::get('search', function (Client $client) {
         'facet_by' => 'authors',
     ];
 
-    if (request()->filled('author')) {
-        $searchParams['filter_by'] = 'authors:='.request('author');
+    if (request()->filled('filters.authors')) {
+        /** @var array */
+        $authors = request('filters.authors');
+        $authors = implode(',', $authors);
+        $searchParams['filter_by'] = "authors:=[$authors]";
     }
 
     $results = $client->collections['books']->documents->search($searchParams);
@@ -23,7 +26,13 @@ Route::get('search', function (Client $client) {
         ->map(function (array $facet) {
             return [
                 'name' => $facet['field_name'],
-                'filters' => $facet['counts'],
+                'filters' => collect($facet['counts'])->map(function ($filter) {
+                    return [
+                        'id' => strtolower(str_replace([' ', "'"], ['-', ''], $filter['value'])),
+                        'count' => $filter['count'],
+                        'name' => $filter['value'],
+                    ];
+                }),
             ];
         });
 

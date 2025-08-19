@@ -13,20 +13,32 @@
     <div class="grid grid-cols-12 gap-10">
 
         <aside class="col-span-3 border border-gray-300 rounded py-2 px-4">
-            @foreach ($facets as $facet)
-                <h3 class="font-bold text-sm">{{ ucwords($facet['name']) }}</h3>
+            <form action="/search" method="GET">
+                <input type="hidden" name="q" value="{{ request('q') }}" />
 
-                <ul>
-                    @foreach ($facet['filters'] as $filter)
-                        <li>
-                            <a class="text-blue-400 underline"
-                                href="{{ url()->query('/search', array_merge(request()->query(), ['author' => $filter['value']])) }}">
-                                {{ $filter['value'] }}
+                @foreach ($facets as $facet)
+                    <h3 class="font-bold text-sm">{{ ucwords($facet['name']) }}</h3>
+
+                    <ul>
+                        @foreach ($facet['filters'] as $filter)
+                            <li>
+                                <label for="{{ $facet['name'] }}-{{ $filter['id'] }}" class="flex items-center gap-x-2">
+                                    <input id="{{ $facet['name'] }}-{{ $filter['id'] }}"
+                                        name="filters[{{ $facet['name'] }}][]" type="checkbox"
+                                        value="{{ $filter['name'] }}" @checked(in_array($filter['name'], request('filters.' . $facet['name'], [])))
+                                        onchange="this.form.submit()" />
+                                    {{ $filter['name'] }}
+                                </label>
+                                {{-- <a class="text-blue-400 underline"
+                                href="{{ url()->query('/search', array_merge(request()->query(), ['author' => $filter['name']])) }}">
+                                {{ $filter['name'] }}
                             </a>
-                        </li>
-                    @endforeach
-                </ul>
-            @endforeach
+                                --}}
+                            </li>
+                        @endforeach
+                    </ul>
+                @endforeach
+            </form>
         </aside>
 
         <div class="col-span-9">
