@@ -7,7 +7,7 @@ use Typesense\Client;
 
 Route::get('/search-scout', function () {
     return Course::search(request('q', '*'))
-        ->where('category', 'Languages')
+        // ->where('category', 'Languages')
         ->get();
 });
 
