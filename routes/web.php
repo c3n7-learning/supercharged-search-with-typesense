@@ -4,11 +4,21 @@ use App\Models\Course;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Typesense\Client;
+use Typesense\Documents;
 
 Route::get('/search-scout', function () {
-    return Course::search(request('q', '*'))
-        // ->where('category', 'Languages')
-        ->get();
+    // return Course::search(request('q', '*'))
+    //     ->options(['query_by' => 'name,category', 'filter_by' => 'category:=Languages'])
+    //     // ->where('category', 'Languages')
+    //     ->get();
+    // ->raw();
+
+
+    return Course::search(request('q', '*'), function (Documents $typesense, string $query, array $options) {
+        dd($typesense, $query, $options);
+    })
+        ->take(20)
+        ->raw();
 });
 
 Route::get('/playground', function (Client $client) {
