@@ -199,6 +199,23 @@ return [
                             'type' => 'string',
                         ],
                         [
+                            'name' => 'embedding',
+                            'type' => 'float[]',
+                            'embed' => [
+                                'from' => ['name', 'description'],
+                                'model_config' => [
+                                    "model_name" => "ts/all-MiniLM-L12-v2", // https://typesense.org/docs/guide/semantic-search.html#step-1-create-a-collection
+                                ]
+                            ]
+                        ],
+                        // If we are doing it manually
+                        // [
+                        //     'name' => 'embedding',
+                        //     'type' => 'float[]',
+                        //     'optional' => true,
+                        //     'num_dimensions' => 1536,
+                        // ],
+                        [
                             'name' => 'user_id',
                             'type' => 'int32',
                         ],

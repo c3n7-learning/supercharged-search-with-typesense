@@ -15,6 +15,7 @@
         "laravel/scout": "^10.18",
         "laravel/tinker": "^2.10.1",
         "php-http/curl-client": "^2.3",
+        "rap2hpoutre/fast-excel": "^5.6",
         "typesense/typesense-php": "^5.1"
     },
     "require-dev": {

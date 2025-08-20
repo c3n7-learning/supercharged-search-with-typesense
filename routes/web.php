@@ -6,6 +6,16 @@ use Inertia\Inertia;
 use Typesense\Client;
 use Typesense\Documents;
 
+Route::get('/semantic-search', function () {
+    return Course::search(request('q', '*'))
+        ->options([
+            'query_by' => 'name,embedding',
+            'exclude_fields' => 'embedding',
+        ])
+        ->take(10)
+        ->raw();
+});
+
 Route::get('/search-scout', function () {
     // return Course::search(request('q', '*'))
     //     ->options(['query_by' => 'name,category', 'filter_by' => 'category:=Languages'])
